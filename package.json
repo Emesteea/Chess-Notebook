@@ -1,0 +1,16 @@
+{
+  "name": "personal-chess-training-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host localhost --port 5174 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "vite": "^8.4.4",
+    "xlsx": "^0.18.5"
+  }
+}

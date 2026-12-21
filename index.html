@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f6fa" />
+    <title>Chess Notebook</title>
+  </head>
+  <body>
+    <div id="app-shell">
+      <header class="topbar">
+        <button class="brand" id="home-button" type="button" aria-label="Go to challenges">
+          <span class="brand-mark">♞</span>
+          <span><strong>Chess Notebook</strong><small>Study · practise · improve</small></span>
+        </button>
+        <div class="topbar-actions">
+          <button class="button button-quiet" id="settings-button" type="button">Settings</button>
+        </div>
+      </header>
+      <main id="app" tabindex="-1"></main>
+      <div id="modal-root"></div>
+      <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
