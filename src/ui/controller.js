@@ -657,6 +657,8 @@ async function renderActivity() {
     breadcrumb: breadcrumbPath(),
     previousSibling: siblingIndex > 0 ? activitySiblings[siblingIndex - 1] : null,
     nextSibling: siblingIndex >= 0 && siblingIndex < activitySiblings.length - 1 ? activitySiblings[siblingIndex + 1] : null,
+    siblingPosition: siblingIndex + 1,
+    siblingCount: activitySiblings.length,
     onBack: () => { state.view = 'list'; render(); },
     onNavigate: (sibling) => { state.entryId = sibling.id; render(); },
     onEdit: (item) => editEntry(item.id),

@@ -208,8 +208,31 @@ export async function openActivity(entry, handlers = {}) {
   }
 
   function renderShell() {
-    appRoot.innerHTML = `
-      <section class="activity-page" data-mode="${escapeHtml(mode)}" data-entry-type="${escapeHtml(entry.type)}">
+    const noteLayout = entry.type === "note";
+    const activityMarkup = noteLayout
+      ? `
+        <div class="activity-topline">
+          <button class="back-link" type="button" data-back>← Back</button>
+          <div class="activity-breadcrumb">${escapeHtml(handlers.breadcrumb || "Challenge")}</div>
+          <div class="activity-top-actions">
+            <button class="button ${entry.completed ? "button-complete" : "button-quiet"} button-small" type="button" data-complete>${entry.completed ? "✓ Completed" : "Mark complete"}</button>
+            <button class="icon-button" type="button" data-edit aria-label="Edit">✎</button>
+            <button class="icon-button danger-icon" type="button" data-delete aria-label="Delete">⌫</button>
+          </div>
+        </div>
+        <header class="activity-titlebar">
+          <div class="activity-title-copy"><div class="type-kicker">${escapeHtml(entry.type)}</div><h1>${escapeHtml(entry.title)}</h1><p class="muted" data-subtitle></p></div>
+          <nav class="activity-sibling-nav" data-sibling-nav aria-label="Note navigation">
+            <button type="button" data-sibling-prev aria-label="Previous note" ${handlers.previousSibling ? "" : "disabled"}>← Previous</button>
+            <span>${handlers.siblingPosition || 1} / ${handlers.siblingCount || 1}</span>
+            <button type="button" data-sibling-next aria-label="Next note" ${handlers.nextSibling ? "" : "disabled"}>Next →</button>
+          </nav>
+        </header>
+        <div class="general-activity-layout">
+          <main class="general-workspace"><article class="note-reading" data-note-content></article></main>
+          <aside class="general-sidepanel" data-sidepanel></aside>
+        </div>`
+      : `
         <div class="activity-layout">
           <section class="board-panel">
             <div class="board-toolbar" data-board-toolbar></div>
@@ -235,8 +258,9 @@ export async function openActivity(entry, handlers = {}) {
             <div class="analysis-controls-panel"><div class="board-controls" data-board-controls></div><div class="activity-sibling-nav" data-sibling-nav><button type="button" data-sibling-prev aria-label="Previous lesson in this container" title="Previous lesson in this container" ${handlers.previousSibling ? "" : "disabled"}>‹ <span>Prev lesson</span></button><button type="button" data-sibling-next aria-label="Next lesson in this container" title="Next lesson in this container" ${handlers.nextSibling ? "" : "disabled"}><span>Next lesson</span> ›</button></div></div>
           </div>
         </div>
-        <div class="completion-strip" data-result-strip></div>
-      </section>`;
+        <div class="completion-strip" data-result-strip></div>`;
+    appRoot.innerHTML = `
+      <section class="activity-page${noteLayout ? " chess-note-viewer" : ""}" data-mode="${escapeHtml(mode)}" data-entry-type="${escapeHtml(entry.type)}">${activityMarkup}</section>`;
     appRoot.querySelector("[data-back]").addEventListener("click", async () => {
       if (
         !(await leaveTrainingIfNeeded(
@@ -252,11 +276,18 @@ export async function openActivity(entry, handlers = {}) {
     appRoot
       .querySelector("[data-complete]")
       .addEventListener("click", async () => {
-        await handlers.onToggleCompleted?.(!entry.completed);
-        entry.completed = !entry.completed;
-        appRoot.querySelector("[data-complete]").textContent = entry.completed
+        const nextCompleted = !entry.completed;
+        await handlers.onToggleCompleted?.(nextCompleted);
+        entry.completed = nextCompleted;
+        const completionButton = appRoot.querySelector("[data-complete]");
+        completionButton.textContent = entry.completed
           ? "✓ Completed"
           : "Mark complete";
+        if (entry.type === "note") {
+          completionButton.classList.toggle("button-complete", entry.completed);
+          completionButton.classList.toggle("button-quiet", !entry.completed);
+          renderNoteSidepanel();
+        }
         if (mode === "train" && !activeSession) renderTrainingBoard();
       });
     appRoot.querySelector("[data-edit]").addEventListener("click", async () => {
@@ -314,12 +345,13 @@ export async function openActivity(entry, handlers = {}) {
           ? `Solve for ${colorName(userSide)}`
           : "";
     renderModes();
-    renderToolbar();
+    if (!noteLayout) renderToolbar();
     renderModeContent();
   }
 
   function renderModes() {
     const root = appRoot.querySelector("[data-mode-switch]");
+    if (!root) return;
     if (entry.type === "diagram") {
       root.innerHTML = `<button type="button" class="mode-button ${mode === "view" ? "active" : ""}" data-mode="view">Position</button><button type="button" class="mode-button ${mode === "analyse" ? "active" : ""}" data-mode="analyse">Analyse</button>`;
     } else if (entry.type === "note") root.innerHTML = "";
@@ -433,18 +465,27 @@ export async function openActivity(entry, handlers = {}) {
     updatePositionLabel();
   }
 
+  function renderNoteSidepanel() {
+    const panel = appRoot.querySelector("[data-sidepanel]");
+    if (!panel) return;
+    panel.innerHTML = `<h2>Note</h2><p>Use this note as a quick reference.</p>${entry.completed ? '<span class="challenge-completed-badge">✓ Completed</span>' : '<button class="button button-primary" type="button" data-note-studied>Mark as studied</button>'}`;
+    panel.querySelector("[data-note-studied]")?.addEventListener("click", () => {
+      appRoot.querySelector("[data-complete]").click();
+    });
+  }
+
   function renderModeContent() {
+    if (entry.type === "note") {
+      const content = appRoot.querySelector("[data-note-content]");
+      if (!content) return;
+      content.innerHTML = `<div class="rich-content">${entry.content || ""}</div><div class="note-source">${entry.source ? `Source: ${escapeHtml(entry.source)}` : ""}</div>`;
+      renderNoteSidepanel();
+      return;
+    }
     const controls = appRoot.querySelector("[data-board-controls]");
     const panel = appRoot.querySelector("[data-sidepanel]");
     const resultStrip = appRoot.querySelector("[data-result-strip]");
     if (!controls || !panel) return;
-    if (entry.type === "note") {
-      appRoot.querySelector(".activity-layout").classList.add("is-note");
-      panel.innerHTML = `<article class="note-reading"><div class="rich-content">${entry.content || ""}</div><div class="note-source">${entry.source ? `Source: ${escapeHtml(entry.source)}` : ""}</div></article>`;
-      controls.innerHTML = "";
-      resultStrip.innerHTML = "";
-      return;
-    }
     if (mode === "train") {
       renderTrainingBoard();
     } else if (mode === "analyse") {

@@ -2757,3 +2757,132 @@ h3 {
     animation-iteration-count: 1 !important;
   }
 }
+
+.activity-page.chess-note-viewer {
+  max-width: 1760px;
+  height: calc(100dvh - 72px);
+  min-height: 0;
+  padding: 12px clamp(18px, 3vw, 42px);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 8px;
+}
+.chess-note-viewer .general-activity-layout {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+  gap: 18px;
+  align-items: stretch;
+  overflow: hidden;
+}
+.chess-note-viewer .general-workspace,
+.chess-note-viewer .general-sidepanel {
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(18px, 2.4vw, 30px);
+  border: 1px solid #e0e6ee;
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 6px 22px rgba(27, 45, 74, 0.045);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.chess-note-viewer .general-sidepanel {
+  position: sticky;
+  top: 90px;
+}
+.chess-note-viewer .general-sidepanel h2 {
+  margin-bottom: 12px;
+}
+.chess-note-viewer .general-sidepanel > p {
+  color: var(--muted);
+  line-height: 1.65;
+}
+.chess-note-viewer .activity-sibling-nav {
+  gap: 10px;
+  padding-left: 0;
+  border-left: 0;
+}
+.chess-note-viewer .activity-sibling-nav button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--navy);
+  font-size: 12px;
+}
+.chess-note-viewer .activity-sibling-nav span {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.chess-note-viewer .note-reading {
+  max-width: 850px;
+}
+.chess-note-viewer .rich-content {
+  color: var(--ink);
+  line-height: 1.75;
+}
+.chess-note-viewer .rich-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 16px auto;
+  border-radius: 10px;
+}
+.chess-note-viewer .rich-content h2,
+.chess-note-viewer .rich-content h3 {
+  margin: 1.2em 0 0.5em;
+}
+:root[data-theme="dark"] .chess-note-viewer .general-workspace,
+:root[data-theme="dark"] .chess-note-viewer .general-sidepanel {
+  border-color: #354357;
+  background: #1b2635;
+  color: #e3e9f1;
+}
+:root[data-theme="dark"] .chess-note-viewer .rich-content {
+  color: #e3e9f1;
+}
+
+@media (max-width: 860px) {
+  .activity-page.chess-note-viewer {
+    height: auto;
+    min-height: calc(100dvh - 72px);
+    padding: 18px clamp(14px, 3vw, 28px) 32px;
+    overflow: visible;
+    display: block;
+  }
+  .chess-note-viewer .general-activity-layout {
+    height: auto;
+    overflow: visible;
+    grid-template-columns: 1fr;
+  }
+  .chess-note-viewer .general-workspace,
+  .chess-note-viewer .general-sidepanel {
+    overflow: visible;
+  }
+  .chess-note-viewer .general-sidepanel {
+    position: static;
+  }
+}
+@media (max-width: 620px) {
+  .chess-note-viewer .general-workspace,
+  .chess-note-viewer .general-sidepanel {
+    padding: 15px;
+    border-radius: 14px;
+  }
+  .chess-note-viewer .general-workspace {
+    min-height: 280px;
+  }
+  .chess-note-viewer .activity-sibling-nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .chess-note-viewer .note-reading {
+    padding: 20px 17px;
+  }
+}
